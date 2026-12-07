@@ -36,16 +36,16 @@ jobs:
           cache: gradle
 
       - name: Engine tests (pure JVM)
-        run: ./gradlew :engine:test
+        run: bash .github/scripts/gradle-retry.sh :engine:test
 
       - name: Lint
-        run: ./gradlew lintDebug
+        run: bash .github/scripts/gradle-retry.sh lintDebug
 
       - name: App unit tests
-        run: ./gradlew :app:testDebugUnitTest
+        run: bash .github/scripts/gradle-retry.sh :app:testDebugUnitTest
 
       - name: Validate Compose preview screenshots
-        run: ./gradlew :app:validateDebugScreenshotTest
+        run: bash .github/scripts/gradle-retry.sh :app:validateDebugScreenshotTest
 
       - name: Test summary
         if: always()
@@ -59,7 +59,7 @@ jobs:
           path: app/build/reports/screenshotTest/preview/debug/
 
       - name: Build debug and release APKs
-        run: ./gradlew assembleDebug assembleRelease
+        run: bash .github/scripts/gradle-retry.sh assembleDebug assembleRelease
 
       - name: Upload APKs
         uses: actions/upload-artifact@v7
@@ -86,13 +86,13 @@ jobs:
           cache: gradle
 
       - name: Play seeded campaigns on a portrait phone
-        run: ./gradlew :engine:run --args="--runs 100 --levels --campaigns --min-campaign-win 95" -q 2>&1 | tee bench-portrait.txt; test "${PIPESTATUS[0]}" -eq 0
+        run: bash .github/scripts/gradle-retry.sh :engine:run --args="--runs 100 --levels --campaigns --min-campaign-win 95" -q 2>&1 | tee bench-portrait.txt; test "${PIPESTATUS[0]}" -eq 0
 
       - name: Play seeded campaigns on a landscape screen
-        run: ./gradlew :engine:run --args="--width 2400 --height 1080 --runs 50 --levels --campaigns --min-campaign-win 95" -q 2>&1 | tee bench-landscape.txt; test "${PIPESTATUS[0]}" -eq 0
+        run: bash .github/scripts/gradle-retry.sh :engine:run --args="--width 2400 --height 1080 --runs 50 --levels --campaigns --min-campaign-win 95" -q 2>&1 | tee bench-landscape.txt; test "${PIPESTATUS[0]}" -eq 0
 
       - name: Play seeded campaigns on a foldable's inner screen
-        run: ./gradlew :engine:run --args="--width 2152 --height 2076 --runs 50 --levels --campaigns --min-campaign-win 95" -q 2>&1 | tee bench-foldable.txt; test "${PIPESTATUS[0]}" -eq 0
+        run: bash .github/scripts/gradle-retry.sh :engine:run --args="--width 2152 --height 2076 --runs 50 --levels --campaigns --min-campaign-win 95" -q 2>&1 | tee bench-foldable.txt; test "${PIPESTATUS[0]}" -eq 0
 
       # The two tables on the run's summary page, where they can be compared
       # with the numbers in an Auto Play commit message.
@@ -271,18 +271,12 @@ jobs:
           cache: gradle
 
       # The APKs are built before the emulator boots: a download that drops (a
-      # plugin the Gradle portal fails to serve) is retried here within seconds
-      # instead of failing the leg after the boot, and the guest is not kept
+      # plugin the Gradle portal fails to serve) is retried here by
+      # gradle-retry.sh instead of failing the leg after the boot, and the guest is not kept
       # running through minutes of compilation; the build in
       # run-instrumented.sh then finds everything up to date.
       - name: Build the app and test APKs
-        run: |
-          for attempt in 1 2 3; do
-            ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon && exit 0
-            echo "Build attempt $attempt failed; retrying in 30 s"
-            sleep 30
-          done
-          exit 1
+        run: bash .github/scripts/gradle-retry.sh :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon
 
       - name: Enable KVM for hardware-accelerated emulator
         run: |
@@ -608,7 +602,7 @@ jobs:
           cache: gradle
 
       - name: Build debug APK
-        run: ./gradlew assembleDebug --no-daemon
+        run: bash .github/scripts/gradle-retry.sh assembleDebug --no-daemon
 
       - name: Set up Android Emulator Preview
         uses: ./.github/actions/preview-emulator
@@ -800,7 +794,7 @@ jobs:
       # The release build (R8-shrunk, resources shrunk) is what ships; this
       # is the one job that plays it on a device rather than the debug build.
       - name: Build release APK
-        run: ./gradlew assembleRelease --no-daemon
+        run: bash .github/scripts/gradle-retry.sh assembleRelease --no-daemon
 
       - name: Install Android CLI
         run: |
