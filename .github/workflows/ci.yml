@@ -33,7 +33,20 @@ jobs:
         with:
           java-version: '17'
           distribution: temurin
-          cache: gradle
+
+      # setup-java's Gradle cache has no fallback: a change to any build file
+      # made a new key and a cold start, with every plugin and dependency
+      # downloaded again (a plugin portal or Maven Central outage then failed
+      # the build). Restoring the newest cache of an earlier key keeps the
+      # downloads to what changed.
+      - name: Restore the Gradle caches
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/libs.versions.toml') }}
+          restore-keys: gradle-${{ runner.os }}-
 
       - name: Engine tests (pure JVM)
         run: bash .github/scripts/gradle-retry.sh :engine:test
@@ -83,7 +96,15 @@ jobs:
         with:
           java-version: '17'
           distribution: temurin
-          cache: gradle
+
+      - name: Restore the Gradle caches
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/libs.versions.toml') }}
+          restore-keys: gradle-${{ runner.os }}-
 
       - name: Play seeded campaigns on a portrait phone
         run: bash .github/scripts/gradle-retry.sh :engine:run --args="--runs 100 --levels --campaigns --min-campaign-win 95" -q 2>&1 | tee bench-portrait.txt; test "${PIPESTATUS[0]}" -eq 0
@@ -268,7 +289,15 @@ jobs:
         with:
           java-version: '17'
           distribution: temurin
-          cache: gradle
+
+      - name: Restore the Gradle caches
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/libs.versions.toml') }}
+          restore-keys: gradle-${{ runner.os }}-
 
       # The APKs are built before the emulator boots: a download that drops (a
       # plugin the Gradle portal fails to serve) is retried here by
@@ -395,7 +424,15 @@ jobs:
         with:
           java-version: '17'
           distribution: temurin
-          cache: gradle
+
+      - name: Restore the Gradle caches
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/libs.versions.toml') }}
+          restore-keys: gradle-${{ runner.os }}-
 
       - name: Enable KVM
         run: |
@@ -521,7 +558,15 @@ jobs:
         with:
           java-version: '17'
           distribution: temurin
-          cache: gradle
+
+      - name: Restore the Gradle caches
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/libs.versions.toml') }}
+          restore-keys: gradle-${{ runner.os }}-
 
       - name: Set up Android Emulator Preview
         uses: ./.github/actions/preview-emulator
@@ -599,7 +644,15 @@ jobs:
         with:
           java-version: '17'
           distribution: temurin
-          cache: gradle
+
+      - name: Restore the Gradle caches
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/libs.versions.toml') }}
+          restore-keys: gradle-${{ runner.os }}-
 
       - name: Build debug APK
         run: bash .github/scripts/gradle-retry.sh assembleDebug --no-daemon
@@ -783,7 +836,15 @@ jobs:
         with:
           java-version: '17'
           distribution: temurin
-          cache: gradle
+
+      - name: Restore the Gradle caches
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/libs.versions.toml') }}
+          restore-keys: gradle-${{ runner.os }}-
 
       - name: Enable KVM
         run: |
