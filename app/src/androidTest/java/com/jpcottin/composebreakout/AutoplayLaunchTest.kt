@@ -67,7 +67,12 @@ class AutoplayLaunchTest {
         val game = game()
         // The extra is honoured once the stored settings have loaded, which
         // happens off the frame clock; give it a moment and a few frames.
-        for (attempt in 1..40) {
+        // Both waits below are bounded by wall time, not by a number of
+        // tries: on a slow guest (the XR headset image on a software
+        // renderer) the DataStore round trip alone outlasts a few dozen
+        // quick tries. On a fast device they break out on the first frames.
+        val startDeadline = System.currentTimeMillis() + STORE_WAIT_MS
+        while (System.currentTimeMillis() < startDeadline) {
             frames(5)
             if (game.state == Game.State.PLAYING) break
             Thread.sleep(50)
@@ -78,7 +83,8 @@ class AutoplayLaunchTest {
         // DataStore a moment after the engine has already turned, and on a
         // software renderer its first frames can still be laying out: wait
         // for it to be displayed, not merely present.
-        for (attempt in 1..60) {
+        val badgeDeadline = System.currentTimeMillis() + STORE_WAIT_MS
+        while (System.currentTimeMillis() < badgeDeadline) {
             frames(5)
             if (runCatching { composeTestRule.onNodeWithText("AUTO").assertIsDisplayed() }.isSuccess) break
             Thread.sleep(50)
@@ -100,5 +106,9 @@ class AutoplayLaunchTest {
         Thread.sleep(200)
         frames(30)
         assertEquals(Game.State.TITLE, game.state)
+    }
+
+    private companion object {
+        const val STORE_WAIT_MS = 30_000L
     }
 }
